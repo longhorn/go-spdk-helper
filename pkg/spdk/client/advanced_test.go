@@ -31,7 +31,7 @@ func TestDetectAddressFamily(t *testing.T) {
 	}
 }
 
-func TestSharedTransportIobufCacheSize(t *testing.T) {
+func TestCalculatePerPollGroupIobufCacheSize(t *testing.T) {
 	testCases := []struct {
 		name           string
 		small, large   uint64
@@ -47,9 +47,9 @@ func TestSharedTransportIobufCacheSize(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			small, large := sharedTransportIobufCacheSize(&spdktypes.IobufOptions{SmallPoolCount: tc.small, LargePoolCount: tc.large}, tc.pollGroupCount)
+			small, large := calculatePerPollGroupIobufCacheSize(&spdktypes.IobufOptions{SmallPoolCount: tc.small, LargePoolCount: tc.large}, tc.pollGroupCount)
 			if small != tc.wantSmall || large != tc.wantLarge {
-				t.Errorf("sharedTransportIobufCacheSize(%v, %v, %v) = %v/%v, want %v/%v", tc.small, tc.large, tc.pollGroupCount, small, large, tc.wantSmall, tc.wantLarge)
+				t.Errorf("calculatePerPollGroupIobufCacheSize(%v, %v, %v) = %v/%v, want %v/%v", tc.small, tc.large, tc.pollGroupCount, small, large, tc.wantSmall, tc.wantLarge)
 			}
 		})
 	}

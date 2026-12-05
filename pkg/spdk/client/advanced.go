@@ -15,9 +15,9 @@ import (
 	spdkutil "github.com/longhorn/go-spdk-helper/pkg/util"
 )
 
-// sharedTransportIobufCacheSize returns per poll group iobuf cache sizes that
+// calculatePerPollGroupIobufCacheSize returns per poll group iobuf cache sizes that
 // reserve a quarter of the small and large pools across all poll groups.
-func sharedTransportIobufCacheSize(opts *spdktypes.IobufOptions, pollGroupCount int) (smallCacheSize, largeCacheSize uint32) {
+func calculatePerPollGroupIobufCacheSize(opts *spdktypes.IobufOptions, pollGroupCount int) (smallCacheSize, largeCacheSize uint32) {
 	if pollGroupCount < 1 {
 		pollGroupCount = 1
 	}
@@ -176,7 +176,7 @@ func (c *Client) createNvmfTransport(trtype spdktypes.NvmeTransportType, existin
 	if err != nil {
 		return errors.Wrap(err, "failed to get NVMe-oF poll group count")
 	}
-	smallCacheSize, largeCacheSize := sharedTransportIobufCacheSize(iobufOpts, pollGroupCount)
+	smallCacheSize, largeCacheSize := calculatePerPollGroupIobufCacheSize(iobufOpts, pollGroupCount)
 
 	logrus.Infof("Creating transport with type %v and iobuf small/large cache size per poll group %v/%v, %v existing transport(s)",
 		trtype, smallCacheSize, largeCacheSize, existingCount)
