@@ -294,6 +294,10 @@ func BdevNvmeSetOptionsCmd() *cli.Command {
 				Usage: "Time to wait ack until retransmission for RDMA or connection close for TCP. Range 0-31 where 0 means use default.",
 				Value: types.DefaultTransportAckTimeout,
 			},
+			&cli.BoolFlag{
+				Name:  "enable-flush",
+				Usage: "Send NVMe FLUSH to controllers that report a volatile write cache instead of completing it locally",
+			},
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
 			if err := bdevNvmeSetOptions(c); err != nil {
@@ -313,7 +317,8 @@ func bdevNvmeSetOptions(c *cli.Command) error {
 
 	result, err := spdkCli.BdevNvmeSetOptions(int32(c.Int("ctrlr-loss-timeout-sec")),
 		int32(c.Int("reconnect-delay-sec")), int32(c.Int("fast-io-fail-timeout-sec")),
-		int32(c.Int("transport-ack-timeout")), int32(c.Int("keep_alive_timeout_ms")))
+		int32(c.Int("transport-ack-timeout")), int32(c.Int("keep_alive_timeout_ms")),
+		c.Bool("enable-flush"))
 	if err != nil {
 		return err
 	}
