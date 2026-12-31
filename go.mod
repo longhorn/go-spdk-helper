@@ -28,6 +28,8 @@ require (
 	github.com/rogpeppe/go-internal v1.12.0 // indirect
 	github.com/shirou/gopsutil/v3 v3.24.5 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	k8s.io/apimachinery v0.28.15 // indirect
 )
+
+replace github.com/longhorn/go-common-libs => github.com/hookak/go-common-libs v0.0.0-20261231073724-27e5e2efee9f
