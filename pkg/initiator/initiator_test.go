@@ -91,6 +91,40 @@ func (s *InitiatorTestSuite) TestNewInitiatorSuccessWithNVMeInfo(c *C) {
 	c.Assert(i.logger, NotNil)
 }
 
+func (s *InitiatorTestSuite) TestNewInitiatorNetworkNamespace(c *C) {
+	origNewExecutor, origNewHostNetworkExecutor := newExecutor, newHostNetworkExecutor
+	defer func() {
+		newExecutor, newHostNetworkExecutor = origNewExecutor, origNewHostNetworkExecutor
+	}()
+
+	var used string
+	newExecutor = func(hostProc string) (*commonns.Executor, error) {
+		used = "current"
+		return newExecutorWithoutNamespace()
+	}
+	newHostNetworkExecutor = func(hostProc string) (*commonns.Executor, error) {
+		used = "host"
+		return newExecutorWithoutNamespace()
+	}
+
+	nvmeInfo := &NVMeTCPInfo{SubsystemNQN: "nqn.2023-01.io.longhorn.spdk:vol-1"}
+	testCases := []struct {
+		name   string
+		opts   []Option
+		expect string
+	}{
+		{name: "default", expect: "current"},
+		{name: "host network", opts: []Option{WithHostNetwork()}, expect: "host"},
+	}
+	for _, tc := range testCases {
+		used = ""
+		i, err := NewInitiator("vol-1", "", nvmeInfo, nil, tc.opts...)
+		c.Assert(err, IsNil, Commentf("case=%s", tc.name))
+		c.Assert(i.executor, NotNil, Commentf("case=%s", tc.name))
+		c.Assert(used, Equals, tc.expect, Commentf("case=%s", tc.name))
+	}
+}
+
 func (s *InitiatorTestSuite) TestNewInitiatorSuccessWithUblkInfo(c *C) {
 	ublkInfo := &UblkInfo{
 		BdevName: "bdev-1",
